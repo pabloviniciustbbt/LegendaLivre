@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using Xunit;
 
@@ -120,6 +121,31 @@ namespace LegendaLivre.Testes
             var r = Salvamento.ParaUtf8(cp1252);
             Assert.Equal(Bom, new[] { r[0], r[1], r[2] });
             Assert.Equal("Não, você é ótimo.", new UTF8Encoding(false).GetString(r, 3, r.Length - 3));
+        }
+
+        [Fact]
+        public void ParaUtf8_Utf16LeComBom_ViraUtf8ComBom()
+        {
+            var entrada = new byte[] { 0xFF, 0xFE }.Concat(Encoding.Unicode.GetBytes("ação")).ToArray();
+            var r = Salvamento.ParaUtf8(entrada);
+            Assert.Equal(Bom, r.Take(3).ToArray());
+            Assert.Equal("ação", new UTF8Encoding(false).GetString(r, 3, r.Length - 3));
+        }
+
+        [Fact]
+        public void ParaUtf8_Utf16BeComBom_ViraUtf8ComBom()
+        {
+            var entrada = new byte[] { 0xFE, 0xFF }.Concat(Encoding.BigEndianUnicode.GetBytes("ação")).ToArray();
+            var r = Salvamento.ParaUtf8(entrada);
+            Assert.Equal(Bom, r.Take(3).ToArray());
+            Assert.Equal("ação", new UTF8Encoding(false).GetString(r, 3, r.Length - 3));
+        }
+
+        [Fact]
+        public void ExtrairDoZip_VariasLegendas_PrefereSrt()
+        {
+            var r = Salvamento.ExtrairDoZip(Zip(("a.sub", new byte[] { 1, 2, 3 }), ("a.srt", Encoding.ASCII.GetBytes("1"))));
+            Assert.Equal(".srt", r.Extensao);
         }
 
         [Fact]

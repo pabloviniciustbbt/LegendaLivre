@@ -24,7 +24,8 @@ namespace LegendaLivre
             using (var arquivo = AbrirZip(memoria))
             {
                 ZipArchiveEntry entrada;
-                try { entrada = arquivo.Entries.FirstOrDefault(e => Extensoes.Contains(Path.GetExtension(e.Name).ToLowerInvariant())); }
+                try { entrada = arquivo.Entries.Where(e => Array.IndexOf(Extensoes, Path.GetExtension(e.Name).ToLowerInvariant()) >= 0)
+                        .OrderBy(e => Array.IndexOf(Extensoes, Path.GetExtension(e.Name).ToLowerInvariant())).FirstOrDefault(); }
                 // No .NET Framework, nome de entrada com caractere inválido lança ArgumentException ao ler o diretório do zip.
                 catch (ArgumentException erro) { throw new InvalidDataException("Zip com nome de entrada inválido", erro); }
                 if (entrada == null) return null;
@@ -52,9 +53,12 @@ namespace LegendaLivre
             }
         }
 
-        // UTF-8 válido fica como está; o resto é lido como Windows-1252 e regravado em UTF-8 com BOM.
+        // UTF-8 válido fica como está; UTF-16 (com BOM) e o resto (Windows-1252) são regravados em UTF-8 com BOM.
         public static byte[] ParaUtf8(byte[] bytes)
         {
+            var utf16 = bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE ? Encoding.Unicode
+                : bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF ? Encoding.BigEndianUnicode : null;
+            if (utf16 != null) return Bom.Concat(new UTF8Encoding(false).GetBytes(utf16.GetString(bytes, 2, bytes.Length - 2))).ToArray();
             if (bytes.Length >= 3 && bytes[0] == Bom[0] && bytes[1] == Bom[1] && bytes[2] == Bom[2]) return bytes;
             try
             {
