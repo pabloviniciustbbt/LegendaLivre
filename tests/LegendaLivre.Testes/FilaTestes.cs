@@ -24,6 +24,18 @@ namespace LegendaLivre.Testes
         }
 
         [Fact]
+        public void PermissoesDoPipe_DonoEhOUsuarioAtual() =>
+            Assert.True(Fila.DonoEhUsuarioAtual(Fila.SoUsuarioAtual()));
+
+        [Fact]
+        public void DonoDiferente_NaoEhConfiavel()
+        {
+            var seguranca = new System.IO.Pipes.PipeSecurity();
+            seguranca.SetOwner(new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.WorldSid, null));
+            Assert.False(Fila.DonoEhUsuarioAtual(seguranca));
+        }
+
+        [Fact]
         public void Primeiro_ViraPrincipalComOArquivo()
         {
             using (var fila = Fila.Abrir(NomeUnico(), "a.mkv"))

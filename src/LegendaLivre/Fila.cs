@@ -67,9 +67,15 @@ namespace LegendaLivre
         {
             try
             {
-                using (var cliente = new NamedPipeClientStream(".", nome, PipeDirection.Out))
+                using (var cliente = new NamedPipeClientStream(".", nome, PipeAccessRights.WriteData | PipeAccessRights.ReadPermissions,
+                    PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.None, HandleInheritability.None))
                 {
                     cliente.Connect(EsperaConexaoMs);
+                    if (!DonoEhUsuarioAtual(cliente.GetAccessControl()))
+                    {
+                        Log.Erro("Pipe com dono desconhecido; processando sozinho");
+                        return false;
+                    }
                     var bytes = Encoding.UTF8.GetBytes(arquivo);
                     cliente.Write(bytes, 0, bytes.Length);
                     cliente.Flush();
@@ -150,8 +156,18 @@ namespace LegendaLivre
             seguranca.AddAccessRule(new PipeAccessRule(new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.NetworkSid, null),
                 PipeAccessRights.FullControl, System.Security.AccessControl.AccessControlType.Deny));
             using (var identidade = System.Security.Principal.WindowsIdentity.GetCurrent())
+            {
                 seguranca.AddAccessRule(new PipeAccessRule(identidade.User, PipeAccessRights.FullControl, System.Security.AccessControl.AccessControlType.Allow));
+                seguranca.SetOwner(identidade.User);
+            }
             return seguranca;
+        }
+
+        // Só entrega o caminho a um pipe criado pelo usuário atual (outro processo não pode se passar pelo servidor).
+        internal static bool DonoEhUsuarioAtual(PipeSecurity seguranca)
+        {
+            using (var identidade = System.Security.Principal.WindowsIdentity.GetCurrent())
+                return identidade.User.Equals(seguranca.GetOwner(typeof(System.Security.Principal.SecurityIdentifier)));
         }
 
         void Adicionar(string arquivo)
