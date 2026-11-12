@@ -150,18 +150,18 @@ namespace LegendaLivre
                 // O prazo cobre envio, cabeçalhos e corpo: servidor que pinga bytes não segura a conexão.
                 using (new Timer(_ => pedido.Abort(), null, PrazoTotalMs, Timeout.Infinite))
                 {
-                using (var envio = pedido.GetRequestStream()) envio.Write(parametros, 0, parametros.Length);
-                using (var resposta = (HttpWebResponse)pedido.GetResponse())
-                using (var fluxo = resposta.GetResponseStream())
-                {
-                    // Um redirecionamento para http tiraria a proteção do TLS.
-                    if (endereco.Scheme == Uri.UriSchemeHttps && resposta.ResponseUri.Scheme != Uri.UriSchemeHttps)
-                        throw new FalhaFonteException("Resposta fora de HTTPS: " + url);
-                    byte[] corpo;
-                    try { corpo = LerComLimite(fluxo, LimiteCorpoBytes); }
-                    catch (FalhaFonteException) { throw new FalhaFonteException("Resposta maior que 20 MB: " + url); }
-                    return new Resposta { Corpo = corpo, TipoConteudo = resposta.ContentType ?? "" };
-                }
+                    using (var envio = pedido.GetRequestStream()) envio.Write(parametros, 0, parametros.Length);
+                    using (var resposta = (HttpWebResponse)pedido.GetResponse())
+                    using (var fluxo = resposta.GetResponseStream())
+                    {
+                        // Um redirecionamento para http tiraria a proteção do TLS.
+                        if (endereco.Scheme == Uri.UriSchemeHttps && resposta.ResponseUri.Scheme != Uri.UriSchemeHttps)
+                            throw new FalhaFonteException("Resposta fora de HTTPS: " + url);
+                        byte[] corpo;
+                        try { corpo = LerComLimite(fluxo, LimiteCorpoBytes); }
+                        catch (FalhaFonteException) { throw new FalhaFonteException("Resposta maior que 20 MB: " + url); }
+                        return new Resposta { Corpo = corpo, TipoConteudo = resposta.ContentType ?? "" };
+                    }
                 }
             }
             catch (Exception erro) when (erro is WebException || erro is IOException || erro is ProtocolViolationException
