@@ -34,6 +34,15 @@ namespace LegendaLivre.Testes
             Assert.True(Fila.DonoEhUsuarioAtual(Fila.SoUsuarioAtual()));
 
         [Fact]
+        public void PipeReal_CriadoComAsPermissoes_TemDonoOUsuarioAtual()
+        {
+            using (var servidor = new System.IO.Pipes.NamedPipeServerStream(NomeUnico(), System.IO.Pipes.PipeDirection.In, 1,
+                System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous, 0, 0, Fila.SoUsuarioAtual()))
+            using (var identidade = System.Security.Principal.WindowsIdentity.GetCurrent())
+                Assert.Equal(identidade.User, servidor.GetAccessControl().GetOwner(typeof(System.Security.Principal.SecurityIdentifier)));
+        }
+
+        [Fact]
         public void DonoDiferente_NaoEhConfiavel()
         {
             var seguranca = new System.IO.Pipes.PipeSecurity();
