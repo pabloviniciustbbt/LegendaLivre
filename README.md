@@ -17,6 +17,7 @@
 <a href="#recursos">Recursos</a> ·
 <a href="#instalação">Instalação</a> ·
 <a href="#como-usar">Como usar</a> ·
+<a href="#perguntas-frequentes">Perguntas frequentes</a> ·
 <a href="#privacidade">Privacidade</a> ·
 <a href="#contribuir">Contribuir</a>
 </p>
@@ -105,6 +106,36 @@ A legenda será salva automaticamente na mesma pasta do vídeo, com o nome corre
 </picture>
 
 </div>
+
+## Perguntas frequentes
+
+<details>
+<summary>De onde vêm as legendas?</summary>
+
+Da base pública do getsubtitle.com, a mesma que o antigo Legendas Brasil usava. O LegendaLivre não hospeda legendas.
+
+</details>
+
+<details>
+<summary>O site getsubtitle.com mostra só "hello". Ele funciona?</summary>
+
+Funciona. O endereço é um serviço para programas, não um site para pessoas. Um teste automático semanal confere se o serviço continua respondendo.
+
+</details>
+
+<details>
+<summary>Funciona com filmes antigos?</summary>
+
+Depende de alguém ter enviado uma legenda para aquele arquivo. A busca usa uma impressão digital do arquivo de vídeo, não o nome do filme. Duas versões do mesmo filme, como cortes ou qualidades diferentes, têm impressões diferentes.
+
+</details>
+
+<details>
+<summary>Qual a diferença para o buscador de legendas do MPC-HC?</summary>
+
+O buscador do MPC-HC funciona dentro do player e consulta outras bases, como OpenSubtitles e Podnapisi. O LegendaLivre funciona pelo botão direito no Explorer, antes de abrir o vídeo, e serve para qualquer player.
+
+</details>
 
 ## Privacidade
 
