@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -8,6 +10,10 @@ namespace LegendaLivre.Testes
     public class FilaTestes
     {
         static string NomeUnico() => "LegendaLivreTeste." + Guid.NewGuid().ToString("N");
+
+        // Sob carga, o servidor pode ainda não ter criado o pipe quando o segundo Abrir conecta. Não usar File.Exists: consome a instância.
+        static bool EsperarPipe(string nome, int ms) =>
+            SpinWait.SpinUntil(() => Directory.GetFiles(@"\\.\pipe\").Any(p => p.EndsWith(@"\" + nome, StringComparison.OrdinalIgnoreCase)), ms);
 
         [Fact]
         public void PermissoesDoPipe_NegamRedeEPermitemSoOUsuarioAtual()
@@ -53,6 +59,7 @@ namespace LegendaLivre.Testes
             var nome = NomeUnico();
             using (var principal = Fila.Abrir(nome, "a.mkv"))
             {
+                Assert.True(EsperarPipe(nome, 5000));
                 // Outro thread simula outro processo (mutex é por thread).
                 var segundo = Task.Run(() => Fila.Abrir(nome, "Ação & Cia [2026].mkv")).Result;
                 Assert.Null(segundo);
@@ -114,6 +121,7 @@ namespace LegendaLivre.Testes
             {
                 principal.LimiteConexaoMs = 300;
                 Assert.True(principal.TentarPegar(0, out _));
+                Assert.True(EsperarPipe(nome, 5000));
                 using (var travado = new System.IO.Pipes.NamedPipeClientStream(".", nome, System.IO.Pipes.PipeDirection.Out))
                 {
                     travado.Connect(2000);
@@ -141,6 +149,7 @@ namespace LegendaLivre.Testes
                     var nome = NomeUnico();
                     using (var principal = Fila.Abrir(nome, "a.mkv"))
                     {
+                        Assert.True(EsperarPipe(nome, 5000));
                         Assert.Null(Task.Run(() => Fila.Abrir(nome, "b.mkv")).GetAwaiter().GetResult());
                         Assert.True(principal.TentarPegar(0, out _));
                         Assert.True(principal.TentarPegar(3000, out var recebido));
