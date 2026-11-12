@@ -11,6 +11,7 @@ using Xunit;
 
 namespace LegendaLivre.Testes
 {
+    [Collection("PrazoTotalMs")]
     public class ProtocoloFonteTestes
     {
         const string ListaReal = "<subtitles><subtitle><id>MjIxMDQ4NDk=</id><name>QS5DbG9ja3dvcmsuT3JhbmdlLnNydA==</name><date>MjQtMDYtMjAxMw==</date></subtitle><subtitle><id>MjQ2MTYxMDk=</id><name>QS5DbG9ja3dvcmsuT3JhbmdlLXBvci5zcnQ=</name><date>MjctMTAtMjAxMw==</date></subtitle></subtitles>";

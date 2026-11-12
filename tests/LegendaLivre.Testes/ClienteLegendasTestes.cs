@@ -1,9 +1,16 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using Xunit;
 
 namespace LegendaLivre.Testes
 {
+    [Collection("PrazoTotalMs")]
     public class ClienteLegendasTestes
     {
         static Resposta Texto(string s) => new Resposta { Corpo = Encoding.UTF8.GetBytes(s), TipoConteudo = "text/xml;charset=UTF-8" };
@@ -104,6 +111,47 @@ namespace LegendaLivre.Testes
         {
             var cliente = new ClienteLegendas(url => throw new FalhaFonteException("sem rede"));
             Assert.Throws<FalhaFonteException>(() => cliente.Listar("0123456789abcdef", 6));
+        }
+
+        [Fact]
+        public void Obter_ServidorLento_AbortaNoPrazo()
+        {
+            // PrazoTotalMs é estático: a coleção impede que ProtocoloFonteTestes (rede real) rode em paralelo com ele.
+            var servidor = new TcpListener(IPAddress.Loopback, 0);
+            servidor.Start();
+            var porta = ((IPEndPoint)servidor.LocalEndpoint).Port;
+            var anterior = ClienteLegendas.PrazoTotalMs;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    using (var c = servidor.AcceptTcpClient())
+                    using (var rede = c.GetStream())
+                    {
+                        var lixo = new byte[4096];
+                        rede.Read(lixo, 0, lixo.Length);
+                        var cab = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\n");
+                        rede.Write(cab, 0, cab.Length);
+                        for (var i = 0; i < 1000; i++) { rede.WriteByte(65); Thread.Sleep(200); }
+                    }
+                }
+                catch (Exception) { /* cliente abortou */ }
+            });
+            thread.IsBackground = true;
+            thread.Start();
+            try
+            {
+                ClienteLegendas.PrazoTotalMs = 1000;
+                var relogio = Stopwatch.StartNew();
+                Assert.Throws<FalhaFonteException>(() => ClienteLegendas.Obter($"http://127.0.0.1:{porta}/x?a=1"));
+                Assert.True(relogio.Elapsed < TimeSpan.FromSeconds(5), "demorou " + relogio.Elapsed);
+            }
+            finally
+            {
+                ClienteLegendas.PrazoTotalMs = anterior;
+                servidor.Stop();
+                thread.Join(3000);
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Globalization;
 using System.Xml;
 
@@ -32,6 +33,7 @@ namespace LegendaLivre
     {
         public const string Base = "https://www.getsubtitle.com/webService/downloadManager/";
         const int TempoLimiteMs = 20000;
+        internal static int PrazoTotalMs = 45000;
         const long LimiteCorpoBytes = 20 * 1024 * 1024;
         const int VersaoProtocolo = 383;
         static readonly Regex Identificador = new Regex(@"\A[0-9]+\z", RegexOptions.Compiled);
@@ -130,7 +132,7 @@ namespace LegendaLivre
             }
         }
 
-        static Resposta Obter(string url)
+        internal static Resposta Obter(string url)
         {
             try
             {
@@ -145,6 +147,9 @@ namespace LegendaLivre
                 pedido.ContentType = "application/x-www-form-urlencoded";
                 var parametros = Encoding.ASCII.GetBytes(endereco.Query.TrimStart('?'));
                 pedido.ContentLength = parametros.Length;
+                // O prazo cobre envio, cabeçalhos e corpo: servidor que pinga bytes não segura a conexão.
+                using (new Timer(_ => pedido.Abort(), null, PrazoTotalMs, Timeout.Infinite))
+                {
                 using (var envio = pedido.GetRequestStream()) envio.Write(parametros, 0, parametros.Length);
                 using (var resposta = (HttpWebResponse)pedido.GetResponse())
                 using (var fluxo = resposta.GetResponseStream())
@@ -157,9 +162,11 @@ namespace LegendaLivre
                     catch (FalhaFonteException) { throw new FalhaFonteException("Resposta maior que 20 MB: " + url); }
                     return new Resposta { Corpo = corpo, TipoConteudo = resposta.ContentType ?? "" };
                 }
+                }
             }
             catch (Exception erro) when (erro is WebException || erro is IOException || erro is ProtocolViolationException
-                                         || erro is NotSupportedException || erro is InvalidOperationException)
+                                         || erro is NotSupportedException || erro is InvalidOperationException
+                                         || erro is ObjectDisposedException)
             {
                 throw new FalhaFonteException("Falha de rede em " + url, erro);
             }
