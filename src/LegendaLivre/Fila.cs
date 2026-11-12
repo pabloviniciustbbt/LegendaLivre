@@ -68,7 +68,7 @@ namespace LegendaLivre
             try
             {
                 using (var cliente = new NamedPipeClientStream(".", nome, PipeAccessRights.WriteData | PipeAccessRights.ReadPermissions,
-                    PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.None, HandleInheritability.None))
+                    PipeOptions.None, System.Security.Principal.TokenImpersonationLevel.Identification, HandleInheritability.None))
                 {
                     cliente.Connect(EsperaConexaoMs);
                     if (!DonoEhUsuarioAtual(cliente.GetAccessControl()))
@@ -83,7 +83,8 @@ namespace LegendaLivre
                     return true;
                 }
             }
-            catch (Exception erro) when (erro is TimeoutException || erro is IOException || erro is UnauthorizedAccessException)
+            catch (Exception erro) when (erro is TimeoutException || erro is IOException || erro is UnauthorizedAccessException
+                                         || erro is InvalidOperationException || erro is ArgumentException || erro is NotSupportedException)
             {
                 Log.Erro("Falha ao entregar arquivo pelo pipe", erro);
                 return false;
