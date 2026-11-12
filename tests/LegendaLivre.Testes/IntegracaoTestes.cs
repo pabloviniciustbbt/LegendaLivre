@@ -6,14 +6,14 @@ namespace LegendaLivre.Testes
 {
     // Só roda com a variável LEGENDALIVRE_VIDEO_TESTE apontando para um vídeo real.
     // A legenda é gravada numa cópia esparsa do vídeo (mesmo tamanho, cabeça e cauda), nunca ao lado do original.
+    [Collection("PrazoTotalMs")]
     public class IntegracaoTestes
     {
         static string VideoReal => Environment.GetEnvironmentVariable("LEGENDALIVRE_VIDEO_TESTE");
 
-        [Fact]
+        [FatoComVideo]
         public void ServidorReal_ListaNosTresIdiomasEBaixa()
         {
-            if (string.IsNullOrEmpty(VideoReal)) return;
             var hash = ImpressaoDigital.Calcular(VideoReal);
             var cliente = new ClienteLegendas();
             foreach (var idioma in Idioma.Todos)
