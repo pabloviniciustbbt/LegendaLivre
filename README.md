@@ -117,16 +117,33 @@ Da base pública do getsubtitle.com, a mesma que o Legendas Brasil usa. O Legend
 </details>
 
 <details>
-<summary>O site getsubtitle.com mostra só "hello". Ele funciona?</summary>
+<summary>Não achou legenda. O que faço?</summary>
 
-Funciona. O endereço é um serviço para programas, não um site para pessoas. Um teste automático semanal confere se o serviço continua respondendo.
+O LegendaLivre não procura pelo nome do filme. Ele calcula uma impressão digital do arquivo de vídeo, usando o tamanho e trechos do começo e do fim. Depois, procura legendas que alguém já enviou para um arquivo com essa mesma impressão.
+
+Por isso, duas cópias do mesmo filme podem ter resultados diferentes. Uma versão em outra qualidade ou de outra fonte tem outra impressão digital.
+
+Se nada aparecer:
+
+- tente outro idioma, como português de Portugal ou inglês;
+- tente outra versão do arquivo de vídeo, de preferência uma mais comum;
+- procure a legenda pelo nome num site de legendas.
+
+A busca pelo nome do filme ainda não existe no LegendaLivre.
 
 </details>
 
 <details>
-<summary>Funciona com filmes antigos?</summary>
+<summary>Funciona no Linux ou no Mac?</summary>
 
-Depende de alguém ter enviado uma legenda para aquele arquivo. A busca usa uma impressão digital do arquivo de vídeo, não o nome do filme. Duas versões do mesmo filme, como cortes ou qualidades diferentes, têm impressões diferentes.
+Não. O LegendaLivre funciona só no Windows 10 e no Windows 11. Ele ainda não foi testado no Wine, que roda programas do Windows no Linux.
+
+</details>
+
+<details>
+<summary>A legenda nova apaga a que eu já tinha?</summary>
+
+Sim. Se já existir uma legenda com o mesmo nome do vídeo, o LegendaLivre troca pela nova. No Top 10, se você marcar várias legendas, a primeira substitui a antiga e as outras ficam ao lado, com nomes como `filme.legenda-2.srt`.
 
 </details>
 
