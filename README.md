@@ -223,7 +223,7 @@ scripts/                        compilação e validação do módulo nativo
 <details>
 <summary>Publicar uma versão</summary>
 
-Crie e envie uma tag que comece com `v`:
+Atualize o `<Version>` em `Directory.Build.props`. Depois, crie e envie uma tag que comece com `v` e tenha o mesmo número:
 
 ```bash
 git tag v1.0.1
